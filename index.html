@@ -613,6 +613,10 @@ html.fluid #stage{bottom:auto;height:100%}
 .tb.hold.on,.tb.on{background:linear-gradient(#fff6d6,#ffe39a)!important;transform:translateY(2px)}
 .rcard .rq{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;background:#f3e6ea;border:3px dashed #c9a3b1;color:#b58a99;font-size:32px;line-height:1}
 #game.fluid .rcard .rq{width:40px;height:40px;font-size:24px}
+/* 잠긴 레시피: 무엇인지 모양(실루엣)만 보여요 */
+.rcard .ric.sil{position:relative}
+.rcard .ric.sil svg.ic{filter:brightness(0) opacity(.42) drop-shadow(0 0 1px rgba(255,255,255,.8))}
+.rcard .ric.sil .rqm{position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:#ff8fb1;color:#fff;font-size:12px;line-height:18px;text-align:center;border:2px solid #fff}
 /* 휴대폰 완성 화면: 그림은 조금 작게, 버튼은 화면 아래에 늘 붙어 있게 (점수표가 길어도 가려지지 않아요) */
 #game.fluid .result>svg{max-height:36vh;max-height:34dvh}
 #game.fluid .result .rbtns{position:sticky;bottom:0;z-index:3;margin:6px -14px -14px;padding:10px 14px max(12px,env(safe-area-inset-bottom,0px));
@@ -3650,7 +3654,7 @@ function showRecipes(mode){
     <div class="rlv">Lv.${x.lv} <span class="xpbar"><i style="width:${(x.p*100).toFixed(0)}%"></i></span> ${x.hi ? `다음 레벨까지 경험치 ${x.hi - x.xp}` : '최고 레벨!'}</div>
     <div class="rgrid">${list.map(([k,r]) => { const ok = unlocked(k);
       return `<button class="rcard ${ok?'':'lock'} ${save.recipe===k?'sel':''}" data-r="${k}" ${ok?'':'disabled'}>
-        <span class="ric">${ok ? icon(r.ic) : '<span class="rq">?</span>'}</span><b>${ok ? r.n : '???'}</b><small>${ok ? r.desc : `Lv.${r.lv}이 되면 어떤 레시피인지 알 수 있어요`}</small>${ok?'':`<span class="rlock">${icon('lock')}</span>`}</button>`; }).join('')}</div>
+        <span class="ric${ok ? '' : ' sil'}">${icon(r.ic)}${ok ? '' : '<span class="rqm">?</span>'}</span><b>${ok ? r.n : '???'}</b><small>${ok ? r.desc : `Lv.${r.lv}이 되면 어떤 레시피인지 알 수 있어요`}</small>${ok?'':`<span class="rlock">${icon('lock')}</span>`}</button>`; }).join('')}</div>
     <div class="rbtns"><button class="next small" id="rClose">${icon('home')} 돌아가기</button></div></div>`;
   $('#modal').classList.add('on'); sfx.pop();
   document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { save.recipe = b.dataset.r; persist(); closeModal(); sfx.ok(); startGame(mode); });
