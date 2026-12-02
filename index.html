@@ -613,6 +613,14 @@ html.fluid #stage{bottom:auto;height:100%}
 .tb.hold.on,.tb.on{background:linear-gradient(#fff6d6,#ffe39a)!important;transform:translateY(2px)}
 .rcard .rq{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;background:#f3e6ea;border:3px dashed #c9a3b1;color:#b58a99;font-size:32px;line-height:1}
 #game.fluid .rcard .rq{width:40px;height:40px;font-size:24px}
+.rcard{position:relative}
+.rcard .rstar{position:absolute;left:8px;top:6px;font-size:13px;color:#f2b632;letter-spacing:-1px;text-shadow:0 1px 0 #fff}
+.rcard .rdaily{position:absolute;right:6px;top:-9px;background:linear-gradient(#ffe08a,#ffb02e);color:#6b2a3c;font-size:10px;padding:2px 7px;border-radius:10px;border:1.5px solid #6b2a3c;white-space:nowrap;z-index:1}
+.rankup.best{background:linear-gradient(#fff6d6,#ffe39a)}
+#title .menu .duo{display:flex;gap:10px}
+#title .menu .duo button{flex:1;width:auto;font-size:18px;padding:12px 8px;white-space:nowrap}
+#titleSay .dly{display:inline-block;margin-top:4px;font-size:.82em;color:#d24d7a}#titleSay .dly svg.ic{font-size:1.2em;vertical-align:-3px}
+.shop .rcard{cursor:default}.shop .rcard .next{margin-top:6px;padding:6px 10px;font-size:14px}.shop .rcard .next:disabled{opacity:.6}
 /* 잠긴 레시피: 무엇인지 모양(실루엣)만 보여요 */
 .rcard .ric.sil{position:relative}
 .rcard .ric.sil svg.ic{filter:brightness(0) opacity(.42) drop-shadow(0 0 1px rgba(255,255,255,.8))}
@@ -709,7 +717,7 @@ html.fluid #stage{bottom:auto;height:100%}
     <div class="menu">
       <button id="bOrder"><span data-icon="note"></span>손님 주문 받기</button>
       <button id="bFree"><span data-icon="palette"></span>자유롭게 만들기</button>
-      <button id="bHow"><span data-icon="question"></span>게임 방법</button>
+      <div class="duo"><button id="bShop"><span data-icon="coin"></span>모아의 상점</button><button id="bHow"><span data-icon="question"></span>게임 방법</button></div>
       <button id="bInstall" style="display:none"><span data-icon="star"></span>앱으로 설치하기</button>
     </div>
     <div class="stat"><span data-icon="coin"></span> <span id="tCoins">0</span>코인 · 손님 <span id="tServed">0</span>명 · 최고 점수 <span id="tBest">0</span>점</div>
@@ -1068,6 +1076,18 @@ const ICONS = (() => {
     <circle cx="74" cy="34" r="5" fill="#fff" opacity=".9"/><circle cx="66" cy="30" r="3" fill="#fff" opacity=".9"/>`;
   I.croissant = `<path d="M8 66 Q14 26 50 22 Q86 26 92 66 Q80 54 70 62 Q50 46 30 62 Q20 54 8 66Z" fill="#d48a3a" stroke="#7a3e10" stroke-width="3" stroke-linejoin="round"/>
     <path d="M30 30 Q34 46 30 62 M50 23 Q52 40 50 50 M70 30 Q66 46 70 62" stroke="#8a4a14" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M28 30 Q50 22 70 28" stroke="#fff" stroke-width="3.5" fill="none" opacity=".4" stroke-linecap="round"/>`;
+  // 상점 토핑
+  I.bear = `<circle cx="26" cy="30" r="14" fill="#c98a4a" stroke="#8a5428" stroke-width="2.5"/><circle cx="74" cy="30" r="14" fill="#c98a4a" stroke="#8a5428" stroke-width="2.5"/><circle cx="26" cy="30" r="7" fill="#e8b878"/><circle cx="74" cy="30" r="7" fill="#e8b878"/>
+    <circle cx="50" cy="56" r="36" fill="#d9a05a" stroke="#8a5428" stroke-width="2.5"/><ellipse cx="50" cy="68" rx="15" ry="11" fill="#f2d2a0"/><circle cx="37" cy="50" r="4.5" fill="#3a2010"/><circle cx="63" cy="50" r="4.5" fill="#3a2010"/><ellipse cx="50" cy="63" rx="5" ry="3.5" fill="#3a2010"/>
+    <path d="M45 71 Q50 75 55 71" stroke="#3a2010" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="28" cy="62" r="5" fill="#ff9ab8" opacity=".6"/><circle cx="72" cy="62" r="5" fill="#ff9ab8" opacity=".6"/><ellipse cx="38" cy="36" rx="10" ry="4" fill="#fff" opacity=".3"/>`;
+  I.rainbow = (() => { const C = ['#ff6b6b','#ffa94d','#ffe066','#69db7c','#4dabf7','#9775fa']; let s = '<circle cx="50" cy="50" r="42" fill="#fff" stroke="#c9a7d8" stroke-width="2"/>';
+    C.forEach((c, i) => { s += `<circle cx="50" cy="50" r="${38 - i*6}" fill="none" stroke="${c}" stroke-width="5.5"/>`; }); return s + '<circle cx="50" cy="50" r="6" fill="#fff"/><ellipse cx="34" cy="30" rx="12" ry="6" fill="#fff" opacity=".55" transform="rotate(-30 34 30)"/>'; })();
+  I.goldleaf = `<defs><linearGradient id="glf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#f2c14e"/><stop offset=".7" stop-color="#ffe9a0"/><stop offset="1" stop-color="#c9922a"/></linearGradient></defs>
+    <path d="M22 40 L40 18 L58 30 L80 22 L74 48 L86 66 L60 72 L48 88 L34 66 L14 62 L26 50Z" fill="url(#glf)" stroke="#b98420" stroke-width="1.5"/><path d="M40 18 L46 46 L80 22 M46 46 L48 88 M46 46 L14 62" stroke="#fff6d0" stroke-width="1.4" opacity=".7"/>
+    <circle cx="36" cy="34" r="2.5" fill="#fff"/><circle cx="66" cy="58" r="2" fill="#fff"/>`;
+  I.unicorn = `<defs><linearGradient id="uni" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6d6"/><stop offset=".5" stop-color="#ffe08a"/><stop offset="1" stop-color="#e8b84a"/></linearGradient></defs>
+    <path d="M50 4 L70 84 Q50 94 30 84Z" fill="url(#uni)" stroke="#c9922a" stroke-width="2"/>${[0,1,2,3,4].map(i => `<path d="M${36 - i*1.5 + i*0} ${74 - i*15} Q50 ${66 - i*15} ${64 + i*1.5} ${70 - i*15}" stroke="#ffb3d1" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('')}
+    <path d="M44 20 L40 70" stroke="#fff" stroke-width="3" opacity=".7" stroke-linecap="round"/><path d="M78 20 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3Z" fill="#fff6c8"/>`;
   I.saltbread = `<ellipse cx="50" cy="72" rx="44" ry="10" fill="#eebd5c"/><path d="M14 70 Q8 40 34 32 Q50 26 66 32 Q92 40 86 70 Q50 80 14 70Z" fill="#d9944a" stroke="#9a5a22" stroke-width="2.5"/><path d="M32 34 Q42 50 36 72 M50 30 Q60 50 52 74 M68 34 Q76 50 70 72" stroke="#b0702e" stroke-width="3" fill="none" opacity=".6"/><ellipse cx="38" cy="42" rx="12" ry="4" fill="#fff" opacity=".4"/>${[[40,38],[56,36],[62,44],[46,46],[70,50]].map(([a,b]) => `<rect x="${a}" y="${b}" width="4" height="4" fill="#fff" transform="rotate(30 ${a} ${b})"/>`).join('')}`;
   I.cinroll = `<ellipse cx="50" cy="62" rx="40" ry="26" fill="#c98a3f" stroke="#7a3e10" stroke-width="3"/><ellipse cx="50" cy="54" rx="38" ry="24" fill="#e8b06a" stroke="#7a3e10" stroke-width="2.5"/>
     <path d="M50 54 m0 0 q6 -2 6 3 q-1 7 -9 6 q-10 -2 -9 -11 q2 -12 15 -12 q16 1 16 15 q-1 17 -22 17 q-22 -2 -22 -20" stroke="#8a4a20" stroke-width="4" fill="none" stroke-linecap="round"/>
@@ -1584,9 +1604,11 @@ const TOPPINGS = [
   {id:'choc',n:'초콜릿',cat:1},{id:'cookie',n:'쿠키',cat:1},{id:'macaron',n:'마카롱',cat:1},{id:'marsh',n:'마시멜로',cat:1},{id:'donut',n:'도넛',cat:1},
   {id:'stick',n:'초코스틱',cat:1},{id:'candy',n:'사탕',cat:1},{id:'lolli',n:'롤리팝',cat:1},{id:'pearl',n:'진주알',cat:1},{id:'almond',n:'아몬드',cat:1},
   {id:'candle',n:'초',cat:2},{id:'star',n:'별',cat:2},{id:'flower',n:'꽃',cat:2},{id:'heart',n:'하트',cat:2},{id:'ribbon',n:'리본',cat:2},
-  {id:'crown',n:'왕관',cat:2},{id:'butterfly',n:'나비',cat:2},{id:'sprinkle',n:'스프링클',cat:2},{id:'glitter',n:'반짝이',cat:2}
+  {id:'crown',n:'왕관',cat:2},{id:'butterfly',n:'나비',cat:2},{id:'sprinkle',n:'스프링클',cat:2},{id:'glitter',n:'반짝이',cat:2},
+  {id:'bear',n:'곰돌이 쿠키',cat:1,price:60},{id:'rainbow',n:'무지개 사탕',cat:1,price:80},{id:'goldleaf',n:'금박',cat:2,price:100},{id:'unicorn',n:'유니콘 뿔',cat:2,price:150}
 ];
 const TOP_CATS = ['과일','달콤','장식'];
+const owned = id => !TOP[id] || !TOP[id].price || (save.owned||[]).includes(id);
 const TOP = Object.fromEntries(TOPPINGS.map(t => [t.id, t]));
 const SHAPE_N = {round:'동그라미',heart:'하트',square:'네모',star:'별'};
 const SHAPES = {
@@ -1754,7 +1776,7 @@ function candleSVG(x,y,sc,i){
 
 /* 케이크 위에 눕혀 놓는 자른 과일 → 단면 두께(옆면) 색 */
 const TOP_SZ = {stick:1.7, lolli:1.3, candy:1.1, macaron:1.15, cookie:1.15, donut:1.15};   // 케이크 위에서 작아 보이던 토핑은 크게
-const GLOSSY = new Set(['straw','cherry','blue','rasp','grape','candy','pearl','lolli']);   // 반질반질 빛나는 토핑
+const GLOSSY = new Set(['straw','cherry','blue','rasp','grape','candy','pearl','lolli','rainbow']);   // 반질반질 빛나는 토핑
 const FLAT_TOP = {orange:'#e07800', banana:'#d9bf6a', peach:'#e0703a'};
 /* 별깍지 로제트 (예전 3D 크림처럼): 8개의 골이 소용돌이치며 위로 갈수록 뾰족해지는 크림.
    색·모양마다 한 번만 그려 두고 <use>로 다시 써요 (케이크를 다시 그릴 때 가벼워요) */
@@ -2100,7 +2122,7 @@ let G = null, SCALE = 1, lastPerson = -1, lastOrderR = null;
 function newOrder(){
   let pi; do { pi = Math.floor(Math.random()*PEOPLE.length); } while (pi===lastPerson);
   lastPerson = pi;
-  const pool = TOPPINGS.map(t=>t.id).filter(id=>!SCATTER[id]).sort(()=>Math.random()-.5);
+  const pool = TOPPINGS.filter(t=>!t.price).map(t=>t.id).filter(id=>!SCATTER[id]).sort(()=>Math.random()-.5);
   const nTop = Math.random()<.55 ? 2 : 1;
   const tops = pool.slice(0,nTop).map(id => ({id, n: id==='candle' ? 1+Math.floor(Math.random()*5) : id==='crown' ? 1 : 2+Math.floor(Math.random()*5)}));
   const shape = pick(Object.keys(SHAPES));
@@ -2186,7 +2208,7 @@ function startGame(mode){
   showScreen('play'); renderAll(); renderBomi();
   $('#logoFace').innerHTML = bomiSVG('happy');
   setTimeout(()=>{ stepBanner('1단계 · ' + stepNames()[0]); }, 380);
-  setTimeout(()=>{ toast(mode==='order' ? `${G.order.person.name} 손님이 ${recipe().n} 주문을 했어요!` : `모아의 ${recipe().n} 만들기!`); bomiReact('wink'); }, 1700);
+  setTimeout(()=>{ toast(mode==='order' ? `${G.order.person.name} 손님이 ${recipe().n} 주문을 했어요!${G.recipe === dailyRecipe() ? ' (오늘의 메뉴 · 코인 2배)' : ''}` : `모아의 ${recipe().n} 만들기!`); bomiReact('wink'); }, 1700);
 }
 /* 화면 전환: 분홍 원이 화면을 덮었다가 걷히는 사이에 바꿔요 */
 let booted = false;
@@ -3431,7 +3453,7 @@ function trayDeco(){
   const c=G.cake;
   const cat = G.topCat||0;
   return `<div class="topwrap"><div class="tabs">${TOP_CATS.map((n,i)=>`<button class="tab ${i===cat?'on':''}" data-cat="${i}">${n}</button>`).join('')}</div>
-    <div class="topgrid dishes">${TOPPINGS.filter(t=>t.cat===cat).map(t=>`<div class="top dish ${G.stamp===t.id?'sel':''}" data-top="${t.id}" title="${t.n}"><span class="dk">${icon(t.id)}</span></div>`).join('')}</div></div>
+    <div class="topgrid dishes">${TOPPINGS.filter(t=>t.cat===cat && owned(t.id)).map(t=>`<div class="top dish ${G.stamp===t.id?'sel':''}" data-top="${t.id}" title="${t.n}"><span class="dk">${icon(t.id)}</span></div>`).join('')}</div></div>
     <div class="decoCtl"><input id="msg" maxlength="10" placeholder="케이크 문구 쓰기" value="${esc(c.text)}">
       <button class="tb wide" id="undo">${icon('undo')} 되돌리기</button></div>
     <button class="next" id="next">완성! ▶</button>`;
@@ -3625,6 +3647,16 @@ if (!RECIPES[save.recipe]) save.recipe = 'cake';
 const lvOf = xp => LEVELS.filter(t => xp >= t).length;
 function xpInfo(){ const xp = save.xp||0, lv = lvOf(xp), lo = LEVELS[lv-1], hi = LEVELS[lv]; return {xp, lv, lo, hi, p: hi ? (xp-lo)/(hi-lo) : 1}; }
 const unlocked = id => lvOf(save.xp||0) >= RECIPES[id].lv;
+// 오늘의 특별 메뉴: 날짜마다 열린 레시피 중 하나 (그 메뉴 주문은 코인 2배)
+function dailyRecipe(){ const d = new Date(), key = d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate(), open = Object.keys(RECIPES).filter(unlocked);
+  let h = key; h = ((h ^ (h >>> 7)) * 2654435761) >>> 0; return open[h % open.length]; }
+// 주문을 마칠 때: 레시피별 최고 별, 연속 성공(별 2개 이상) 보너스
+function recordOrder(stars){
+  save.stars = save.stars || {}; const rid = G.recipe || 'cake', prev = save.stars[rid] || 0, best = stars > prev;
+  if (best) save.stars[rid] = stars;
+  save.streak = stars >= 2 ? (save.streak||0) + 1 : 0;
+  return {best, streak: save.streak, streakBonus: save.streak >= 2 ? Math.min(30, save.streak*5) : 0, daily: rid === dailyRecipe()};
+}
 function gainXP(n){
   const before = Object.keys(RECIPES).filter(unlocked), lv0 = lvOf(save.xp||0);
   save.xp = (save.xp||0) + n; persist();
@@ -3654,7 +3686,7 @@ function showRecipes(mode){
     <div class="rlv">Lv.${x.lv} <span class="xpbar"><i style="width:${(x.p*100).toFixed(0)}%"></i></span> ${x.hi ? `다음 레벨까지 경험치 ${x.hi - x.xp}` : '최고 레벨!'}</div>
     <div class="rgrid">${list.map(([k,r]) => { const ok = unlocked(k);
       return `<button class="rcard ${ok?'':'lock'} ${save.recipe===k?'sel':''}" data-r="${k}" ${ok?'':'disabled'}>
-        <span class="ric${ok ? '' : ' sil'}">${icon(r.ic)}${ok ? '' : '<span class="rqm">?</span>'}</span><b>${ok ? r.n : '???'}</b><small>${ok ? r.desc : `Lv.${r.lv}이 되면 어떤 레시피인지 알 수 있어요`}</small>${ok?'':`<span class="rlock">${icon('lock')}</span>`}</button>`; }).join('')}</div>
+        ${ok && k === dailyRecipe() ? '<span class="rdaily">오늘의 메뉴 · 코인 2배</span>' : ''}${ok ? `<span class="rstar">${[0,1,2].map(i => i < ((save.stars||{})[k]||0) ? '★' : '☆').join('')}</span>` : ''}<span class="ric${ok ? '' : ' sil'}">${icon(r.ic)}${ok ? '' : '<span class="rqm">?</span>'}</span><b>${ok ? r.n : '???'}</b><small>${ok ? r.desc : `Lv.${r.lv}이 되면 어떤 레시피인지 알 수 있어요`}</small>${ok?'':`<span class="rlock">${icon('lock')}</span>`}</button>`; }).join('')}</div>
     <div class="rbtns"><button class="next small" id="rClose">${icon('home')} 돌아가기</button></div></div>`;
   $('#modal').classList.add('on'); sfx.pop();
   document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { save.recipe = b.dataset.r; persist(); closeModal(); sfx.ok(); startGame(mode); });
@@ -4077,7 +4109,7 @@ function trayDecoP(){
   const t = G.ptool || {}, tab = G.ptab || 0;
   const items = tab === 0
     ? Object.entries(GLAZE).map(([k,g]) => `<div class="top ${t.kind==='glaze'&&t.id===k?'sel':''}" data-gl="${k}" title="${g.n} 코팅"><span class="gdot ${k}" style="background:${g.c}"></span><small class="gname">${g.n}</small></div>`)
-    : tab === 1 ? PTOPS.map(k => `<div class="top ${t.kind==='top'&&t.id===k?'sel':''}" data-pt="${k}" title="${TOP[k].n}">${icon(k)}</div>`)
+    : tab === 1 ? PTOPS.concat(TOPPINGS.filter(t => t.price && owned(t.id)).map(t => t.id)).map(k => `<div class="top ${t.kind==='top'&&t.id===k?'sel':''}" data-pt="${k}" title="${TOP[k].n}">${icon(k)}</div>`)
     : Object.entries(PENS).map(([k,g]) => `<div class="top ${t.kind==='pen'&&t.id===k&&!t.zig?'sel':''}" data-pen="${k}" title="${g.n} 아이싱 펜"><span class="gdot" style="background:${g.c}"></span><small class="gname">${g.n}</small></div>`)
       .concat(`<div class="top ${t.zig?'sel':''}" data-zig="1" title="지그재그 드리즐"><svg viewBox="0 0 40 24" width="30" height="20"><path d="M3 6 L10 18 L17 6 L24 18 L31 6 L37 16" stroke="${PENS[t.kind==='pen'?t.id:'white'].c==='#ffffff'?'#c98fa5':PENS[t.kind==='pen'?t.id:'white'].c}" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><small class="gname">지그재그</small></div>`);
   return `<div class="topwrap"><div class="tabs"><button class="tab ${tab===0?'on':''}" data-ptab="0">코팅</button><button class="tab ${tab===1?'on':''}" data-ptab="1">토핑</button><button class="tab ${tab===2?'on':''}" data-ptab="2">그리기</button></div>
@@ -4638,7 +4670,7 @@ function finishPastry(){
   }
   const o = G.order, {rows, total} = scorePastry(c, o);
   const stars = total>=90?3:total>=70?2:total>=40?1:0, tip = total>=60 ? Math.round(G.patience*30) : 0;
-  const earned = Math.round(50*total/100) + tip, oldRank = rankOf(save.served);
+  const R = recordOrder(stars), earned = (Math.round(50*total/100) + tip)*(R.daily ? 2 : 1) + R.streakBonus, oldRank = rankOf(save.served);
   save.coins += earned; save.served++; save.best = Math.max(save.best,total); persist();
   const g = gainXP(20 + Math.round(total*.6)), newRank = rankOf(save.served);
   const react = total>=90?['love','우와! 가게에서 파는 것보다 맛있어 보여요!']:total>=70?['joy','고소한 냄새~ 고마워요 모아야!']:total>=40?['neutral','음... 주문이랑 조금 다르지만 괜찮아요.']:['sad','모아야... 이건 제가 주문한 거랑 많이 달라요.'];
@@ -4646,9 +4678,9 @@ function finishPastry(){
   $('#modal').innerHTML = `<div class="panel result">${art(...look)}<div class="rinfo">
     <div class="cust"><div class="face">${personSVG(o.person,react[0])}</div><div class="cname">${o.person.name} 손님<br><span style="font-size:13px;color:#b98">${o.person.age}</span></div></div>
     <div class="bubble">${react[1]}</div>
-    <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?'':'off'}">★</span>`).join('')}</div>
+    <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?'':'off'}">★</span>`).join('')}</div>${R.best && stars ? `<div class="rankup best">${icon('crown')} ${recipe().n} 최고 기록! 별 ${stars}개</div>` : ''}
     <table class="sc">${rows.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${r[2]} / ${r[3]}</td></tr>`).join('')}
-      <tr><td>빨리 만든 팁</td><td>인내심 ${Math.round(G.patience*100)}%</td><td>+${tip} 코인</td></tr></table>
+      <tr><td>빨리 만든 팁</td><td>인내심 ${Math.round(G.patience*100)}%</td><td>+${tip} 코인</td></tr>${R.daily ? '<tr><td>오늘의 특별 메뉴</td><td>코인 2배!</td><td>×2</td></tr>' : ''}${R.streakBonus ? `<tr><td>연속 성공</td><td>${R.streak}번 연속 별 2개 이상</td><td>+${R.streakBonus} 코인</td></tr>` : ''}</table>
     <div class="total"><span>점수 <b style="color:#d24d7a">${total}</b>점</span><span class="coin">${icon('coin')} +${earned}</span></div>
     ${newRank!==oldRank?`<div class="rankup">${icon('crown')} 모아가 <b>${newRank}</b>(으)로 승급했어요!</div>`:''}
     ${xpHTML(g)}
@@ -5435,7 +5467,7 @@ function finishCoffee(){
   }
   const o = G.order, {rows, total} = scoreCoffee(cf, o);
   const stars = total>=90?3:total>=70?2:total>=40?1:0, tip = total>=60 ? Math.round(G.patience*30) : 0;
-  const earned = Math.round(40*total/100) + tip, oldRank = rankOf(save.served);
+  const R = recordOrder(stars), earned = (Math.round(40*total/100) + tip)*(R.daily ? 2 : 1) + R.streakBonus, oldRank = rankOf(save.served);
   save.coins += earned; save.served++; save.best = Math.max(save.best,total); persist();
   const g = gainXP(18 + Math.round(total*.55)), newRank = rankOf(save.served);
   const react = total>=90?['love','와, 향이 정말 좋아요! 단골 할게요!']:total>=70?['joy','맛있어요! 고마워요 모아야!']:total>=40?['neutral','음... 조금 다르지만 마실 만해요.']:['sad','모아야... 제가 주문한 커피가 아니에요.'];
@@ -5443,9 +5475,9 @@ function finishCoffee(){
   $('#modal').innerHTML = `<div class="panel result">${art(...look)}<div class="rinfo">
     <div class="cust"><div class="face">${personSVG(o.person,react[0])}</div><div class="cname">${o.person.name} 손님<br><span style="font-size:13px;color:#b98">${o.person.age}</span></div></div>
     <div class="bubble">${react[1]}</div>
-    <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?'':'off'}">★</span>`).join('')}</div>
+    <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?'':'off'}">★</span>`).join('')}</div>${R.best && stars ? `<div class="rankup best">${icon('crown')} ${recipe().n} 최고 기록! 별 ${stars}개</div>` : ''}
     <table class="sc">${rows.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${r[2]} / ${r[3]}</td></tr>`).join('')}
-      <tr><td>빨리 만든 팁</td><td>인내심 ${Math.round(G.patience*100)}%</td><td>+${tip} 코인</td></tr></table>
+      <tr><td>빨리 만든 팁</td><td>인내심 ${Math.round(G.patience*100)}%</td><td>+${tip} 코인</td></tr>${R.daily ? '<tr><td>오늘의 특별 메뉴</td><td>코인 2배!</td><td>×2</td></tr>' : ''}${R.streakBonus ? `<tr><td>연속 성공</td><td>${R.streak}번 연속 별 2개 이상</td><td>+${R.streakBonus} 코인</td></tr>` : ''}</table>
     <div class="total"><span>점수 <b style="color:#d24d7a">${total}</b>점</span><span class="coin">${icon('coin')} +${earned}</span></div>
     ${newRank!==oldRank?`<div class="rankup">${icon('crown')} 모아가 <b>${newRank}</b>(으)로 승급했어요!</div>`:''}
     ${xpHTML(g)}
@@ -5555,7 +5587,7 @@ function finish(){
   const o=G.order, {rows,total} = scoreCake(c,o);
   const stars = total>=90?3:total>=70?2:total>=40?1:0;
   const tip = total>=60 ? Math.round(G.patience*30) : 0;
-  const earned = Math.round((40+o.tiers*20)*total/100) + tip;
+  const R = recordOrder(stars), earned = (Math.round((40+o.tiers*20)*total/100) + tip)*(R.daily ? 2 : 1) + R.streakBonus;
   const oldRank = rankOf(save.served);
   save.coins += earned; save.served++; save.best = Math.max(save.best,total); persist();
   const newRank = rankOf(save.served), rankUp = newRank!==oldRank, xg = gainXP(20 + Math.round(total*.6));
@@ -5564,9 +5596,9 @@ function finish(){
   $('#modal').innerHTML = `<div class="panel result">${cakeSvg(...bomiLook)}<div class="rinfo">
     <div class="cust"><div class="face">${personSVG(o.person,react[0])}</div><div class="cname">${o.person.name} 손님<br><span style="font-size:13px;color:#b98">${o.person.age}</span></div></div>
     <div class="bubble">${react[1]}</div>
-    <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?'':'off'}">★</span>`).join('')}</div>
+    <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?'':'off'}">★</span>`).join('')}</div>${R.best && stars ? `<div class="rankup best">${icon('crown')} ${recipe().n} 최고 기록! 별 ${stars}개</div>` : ''}
     <table class="sc">${rows.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${r[2]} / ${r[3]}</td></tr>`).join('')}
-      <tr><td>빨리 만든 팁</td><td>인내심 ${Math.round(G.patience*100)}%</td><td>+${tip} 코인</td></tr></table>
+      <tr><td>빨리 만든 팁</td><td>인내심 ${Math.round(G.patience*100)}%</td><td>+${tip} 코인</td></tr>${R.daily ? '<tr><td>오늘의 특별 메뉴</td><td>코인 2배!</td><td>×2</td></tr>' : ''}${R.streakBonus ? `<tr><td>연속 성공</td><td>${R.streak}번 연속 별 2개 이상</td><td>+${R.streakBonus} 코인</td></tr>` : ''}</table>
     <div class="total"><span>점수 <b style="color:#d24d7a">${total}</b>점</span><span class="coin">${icon('coin')} +${earned}</span></div>
     ${rankUp?`<div class="rankup">${icon('crown')} 모아가 <b>${newRank}</b>(으)로 승급했어요!</div>`:''}
     ${xpHTML(xg)}
@@ -5596,10 +5628,11 @@ function goHome(){
   if (G){ G.baking=null; G.anims=[]; G.pouring=false; }
   G = null; showScreen('title'); $('#anim').innerHTML='';
   $('#tCoins').textContent=save.coins; $('#tServed').textContent=save.served; $('#tBest').textContent=save.best;
+  const dr = RECIPES[dailyRecipe()], dailyLine = `<span class="dly">${icon(dr.ic)} 오늘의 특별 메뉴는 <b>${dr.n}</b>! 주문 코인 2배${(save.streak||0) >= 2 ? ` · ${save.streak}번 연속 성공 중` : ''}</span>`;
   { const x = xpInfo(); $('#tRank').innerHTML = `모아 · ${rankOf(save.served)} · Lv.${x.lv} <span class="xpbar"><i style="width:${(x.p*100).toFixed(0)}%"></i></span>`; }
   const say = save.served===0 ? '안녕! 나는 모아야.<br>오늘도 맛있는 케이크 만들자!'
     : pick([`벌써 손님 ${save.served}명에게 케이크를 만들었어!`, '오늘은 어떤 손님이 오실까?', '할머니처럼 멋진 파티시에가 될 거야!', `지금 나는 「${rankOf(save.served)}」! 더 열심히 할게!`]);
-  $('#titleSay').innerHTML = say;
+  $('#titleSay').innerHTML = say + '<br>' + dailyLine;
   if (use3D()) C3D.mount($('#titleCake'), TITLE_CAKE, 'title');
 }
 /* 3D를 다 불러오면: 진열장 작은 케이크를 3D 사진으로 바꾸고, 지금 화면의 케이크도 3D로 */
@@ -5680,6 +5713,20 @@ function drawTitle(){
   }, true);
 })();
 $('#bOrder').onclick = () => { sfx.ok(); startGame('order'); };
+$('#bShop').onclick = () => { sfx.ok(); showShop(); };
+function showShop(){
+  const items = TOPPINGS.filter(t => t.price);
+  $('#modal').innerHTML = `<div class="panel rbook shop"><h2>${icon('coin')} 모아의 상점</h2>
+    <div class="rlv">가진 코인 <b>${save.coins}</b> · 산 토핑은 케이크와 과자 장식에 쓸 수 있어요</div>
+    <div class="rgrid">${items.map(t => { const have = owned(t.id), can = save.coins >= t.price;
+      return `<div class="rcard ${have ? 'sel' : ''}"><span class="ric">${icon(t.id)}</span><b>${t.n}</b><small>${['과일','달콤','장식'][t.cat]} 토핑</small>
+        <button class="next small" data-buy="${t.id}" ${have || !can ? 'disabled' : ''}>${have ? '가지고 있어요' : `${icon('coin')} ${t.price}`}</button></div>`; }).join('')}</div>
+    <div class="rbtns"><button class="next small" id="rClose">${icon('home')} 돌아가기</button></div></div>`;
+  $('#modal').classList.add('on');
+  document.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const t = TOP[b.dataset.buy]; if (save.coins < t.price) return;
+    save.coins -= t.price; (save.owned = save.owned || []).push(t.id); persist(); sfx.fanfare(); confetti(16); toast(`${t.n}을(를) 샀어요!`); $('#tCoins').textContent = save.coins; showShop(); });
+  $('#rClose').onclick = () => closeModal();
+}
 $('#bFree').onclick = () => { sfx.ok(); showRecipes('free'); };
 $('#bHome').onclick = () => goHome();
 /* ---------- 앱으로 설치 (PWA) ----------
