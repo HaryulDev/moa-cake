@@ -12,6 +12,19 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>모아의 케이크 만들기</title>
+<meta name="description" content="꼬마 파티시에 모아와 함께 케이크·마카롱·크루아상·커피 등 16가지 메뉴를 직접 만들고 손님 주문을 받는 무료 요리 게임. 설치 없이 브라우저에서 바로, 휴대폰에서는 앱처럼 설치해서 즐겨요.">
+<meta name="keywords" content="케이크 만들기 게임, 요리 게임, 베이킹 게임, 카페 게임, 어린이 게임, 웹게임, 무료 게임">
+<link rel="canonical" href="https://haryuldev.github.io/moa-cake/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="모아의 케이크 만들기">
+<meta property="og:title" content="모아의 케이크 만들기">
+<meta property="og:description" content="꼬마 파티시에 모아와 함께 케이크·구움과자·커피를 직접 만들고 손님 주문을 받아요!">
+<meta property="og:url" content="https://haryuldev.github.io/moa-cake/">
+<meta property="og:image" content="https://haryuldev.github.io/moa-cake/store/feature-graphic.png">
+<meta property="og:image:width" content="1024"><meta property="og:image:height" content="500">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"모아의 케이크 만들기","url":"https://haryuldev.github.io/moa-cake/","inLanguage":"ko","genre":["요리","캐주얼"],"gamePlatform":["Web browser","Android"],"applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"image":"https://haryuldev.github.io/moa-cake/icons/icon-512.png"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
@@ -634,6 +647,7 @@ html.fluid #stage{bottom:auto;height:100%}
 .goal .next{grid-column:2;grid-row:1 / 3;width:auto!important;min-width:96px;flex:none!important;padding:8px 12px;font-size:15px;margin:0}
 .goal .gbar{position:relative;height:16px;border-radius:8px;background:#ffe0ea;overflow:hidden;border:1.5px solid rgba(107,42,60,.3)}
 .goal .gbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd36e,#ffb02e)}.goal .gbar span{position:absolute;inset:0;text-align:center;font-size:12px;line-height:14px;color:var(--ol)}
+#title .stat .plink{color:inherit;opacity:.65;font-size:.85em}
 #titleSay .dly{display:inline-block;margin-top:4px;font-size:.82em;color:#d24d7a}#titleSay .dly svg.ic{font-size:1.2em;vertical-align:-3px}
 .shop .rcard{cursor:default}.shop .rcard .next{margin-top:6px;padding:6px 10px;font-size:14px}.shop .rcard .next:disabled{opacity:.6}
 /* 잠긴 레시피: 무엇인지 모양(실루엣)만 보여요 */
@@ -735,7 +749,7 @@ html.fluid #stage{bottom:auto;height:100%}
       <div class="quad"><button id="bShop"><span data-icon="coin"></span>상점</button><button id="bGoal"><span data-icon="star"></span>오늘 목표<i class="dot" id="goalDot"></i></button><button id="bBook"><span data-icon="note"></span>손님 도감</button><button id="bHow"><span data-icon="question"></span>게임 방법</button></div>
       <button id="bInstall" style="display:none"><span data-icon="star"></span>앱으로 설치하기</button>
     </div>
-    <div class="stat"><span data-icon="coin"></span> <span id="tCoins">0</span>코인 · 손님 <span id="tServed">0</span>명 · 최고 점수 <span id="tBest">0</span>점</div>
+    <div class="stat"><span data-icon="coin"></span> <span id="tCoins">0</span>코인 · 손님 <span id="tServed">0</span>명 · 최고 점수 <span id="tBest">0</span>점 · <a class="plink" href="privacy.html">개인정보처리방침</a></div>
     <div id="titleCake"></div>
     <div id="titleBomi"></div>
     <div id="titleSay">안녕! 나는 모아야.<br>오늘도 맛있는 케이크 만들자!</div>
@@ -4372,17 +4386,20 @@ const SX = {
 
   /* 도넛: 기름에 튀기기 (오븐 대신) */
   fry:{n:'튀기기', tip:'기름에 넣고 노릇해지면 뒤집어 건지기', init(){ return {on:false, pcs:(G.cake.pieces||[]).map(() => ({s:0, c:[0,0], out:false, flip:0}))}; },
-    pos: pc => [300 + (pc.x-300)*.82, 268 + (pc.y-283)*.75],
+    pos: pc => [300 + (pc.x-300)*.95, 258 + (pc.y-288)*.95],
     draw(x){ const c = G.cake, t = performance.now()/1000;
       let s = stoveSVG(x.on) + `<path d="M76 250 Q80 330 300 336 Q520 330 524 250Z" fill="#8a97a6" stroke="#5f6873" stroke-width="4"/><ellipse cx="300" cy="250" rx="224" ry="70" fill="#c3cbd5" stroke="#5f6873" stroke-width="4"/>
         <ellipse cx="300" cy="254" rx="208" ry="60" fill="${x.on ? '#e8b04a' : '#f0c868'}"/><ellipse cx="250" cy="236" rx="90" ry="14" fill="#fff6c8" opacity=".35"/>`;
       if (x.on) for (let k=0;k<18;k++){ const ph = (t*1.7 + k*.31) % 1; s += `<circle cx="${f1(120 + (k*67)%360)}" cy="${f1(262 + ((k*29)%40) - 20)}" r="${f1(1.5+ph*3)}" fill="none" stroke="#fff6c8" stroke-width="1.2" opacity="${f1(1-ph)}"/>`; }
+      // 화살표는 가장 급한 도넛 하나에만
+      let arrowS = '', urgent = -1, ub = 0; x.pcs.forEach((q, j) => { const bt = q.s === 0 ? q.c[0] : q.c[1]; if (!q.out && bt > ub){ ub = bt; urgent = j; } });
       (c.pieces||[]).forEach((pc, i) => { const st = x.pcs[i]; if (!st) return; const [px, py] = SX.fry.pos(pc), vis = st.s === 0 ? st.c[1] : st.c[0], fl = Math.max(0, 1 - (performance.now()-st.flip)/300);
         const yy = py - (st.out ? 70 : 0) - Math.sin(fl*Math.PI)*16;
         if (!st.out && x.on) s += [0,1,2].map(k => { const ph = (t*2 + k*.33 + i*.2) % 1; return `<circle cx="${f1(px + Math.cos(k*2.1+i)*30)}" cy="${f1(py + 8 + Math.sin(k*2.1)*6)}" r="${f1(2+ph*2)}" fill="#fffbe0" opacity="${f1(1-ph)}"/>`; }).join('');
         s += `<g transform="translate(${f1(px)} ${f1(yy)}) scale(${st.out ? .8 : .85}, ${f1(st.out ? .8 : .85*(1 - fl*.6))}) translate(${-pc.x} ${-pc.y})">${pieceSVG(G.recipe, c, pc, {b: vis < .02 ? null : vis, rise: 1})}</g>`;
         const bottom = st.s === 0 ? st.c[0] : st.c[1];
-        if (x.on && !st.out && bottom >= .55) s += arrowSVG(px, py - 20, bottom > .85 ? '빨리!' : st.s === 0 ? '뒤집기' : '건지기'); });
+        if (x.on && !st.out && bottom >= .55 && i === urgent) arrowS = arrowSVG(px, py - 20, bottom > .85 ? '빨리!' : st.s === 0 ? '뒤집기' : '건지기'); });
+      s += arrowS;
       return s; },
     hud(x){ setMeter(null); setHint(x.done ? '노릇노릇 도넛 완성! 장식하러 가요 ▶' : !x.on ? '도넛을 뜨거운 기름에 넣어요' : '아랫면이 노릇해지면 도넛을 눌러 <b>뒤집고</b>, 반대쪽도 익으면 다시 눌러 <b>건져요</b>'); },
     btns: x => x.on ? '' : sxBtn('go', icon('fire'), '기름에 넣기', x.done),

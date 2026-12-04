@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>스토어 이미지 만들기</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#ffd6e3}iframe{border:0;width:100%;height:100%;display:block}</style>
+</head>
+<body>
+<!-- 구글 플레이 스토어용 스크린샷·그래픽 이미지를 찍는 페이지 (?s=1~5, ?s=feature). 게임과 함께 배포되지만 검색에는 안 나와요. -->
+<iframe id="f" src="../index.html"></iframe>
+<script>
+const S = new URLSearchParams(location.search).get('s') || '1';
+const f = document.getElementById('f');
+// 휴대폰 스크린샷: 412×732 휴대폰 화면 그대로 그린 뒤 창에 맞게 키워요
+function sizeIt(){ if (S === 'feature') return; const k = innerWidth/412; Object.assign(f.style, {width:'412px', height:Math.ceil(innerHeight/k)+'px', transform:`scale(${k})`, transformOrigin:'0 0'}); }
+sizeIt(); addEventListener('resize', sizeIt);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+f.onload = async () => { sizeIt();
+  const w = f.contentWindow, d = f.contentDocument;
+  await wait(400);
+  const st = d.createElement('style'); st.textContent = '#splash,#toast,#stepBanner,#wipe{display:none!important} *{scrollbar-width:none} ::-webkit-scrollbar{display:none}'; d.head.appendChild(st);
+  d.querySelector('#splash') && d.querySelector('#splash').remove();
+  const save = w.eval('save');
+  Object.assign(save, {met:1, xp:2700, coins:420, served:28, best:96, stars:{cake:3, cookie:3, financier:2, madeleine:3, coffee:3, muffin:2, scone:2, roll:1, donut:2, brownie:3, macaron:2}, streak:3});
+  const run = code => w.eval(code);
+  if (S === '1'){ run("goHome()"); }
+  if (S === '2'){ run(`save.recipe='cake'; startGame('free'); G.step=4; const c=G.cake; Object.assign(c,{tiers:2, flavor:'straw', flavors:['straw'], bake:.63, frost:'pink', cover:1, frostFull:true});
+    [0,1,2,3,4,5,6,7].forEach(i=>{ const a=-Math.PI/2+i*Math.PI/4; c.decos.push({type:i%2?'blue':'straw',tier:1,u:Math.cos(a)*.66,v:Math.sin(a)*.66,rot:0}); });
+    [[0,-.05,'candle'],[-.2,.08,'cherry'],[.2,.08,'macaron']].forEach(([u,v,t])=>c.decos.push({type:t,tier:1,u,v,rot:0}));
+    [[-.6,.5,'heart'],[-.2,.5,'star'],[.2,.5,'flower'],[.6,.5,'butterfly']].forEach(([u,h,t])=>c.decos.push({type:t,tier:0,side:true,u,h,v:-9,rot:0}));
+    [[-.82,.4],[-.5,.72],[0,.85],[.5,.72],[.82,.4]].forEach(([u,v],i)=>c.decos.push({type:i%2?'macaron':'straw',tier:0,u,v,rot:0})); renderAll();`); }
+  if (S === '3'){ run(`save.recipe='coffee'; startGame('free'); G.step=3; Object.assign(G.cf,{bean:'house',grind:18,tamp:.7,tamped:true,mounted:true,shots:[{t:27,q:1},{t:28,q:1}],cup:'mug',base:'milk',milk:150,temp:64,foam:.7,art:'heart',artOk:true,tops:['whip','caramel'],syrups:{vanilla:1}}); renderAll();`); }
+  if (S === '4'){ run(`save.recipe='donut'; startGame('free'); const L=curSteps(); G.step=L.findIndex(s=>s.id==='fry'); Object.assign(G.cake,{flavor:'choco',flavors:['choco']}); makePieces(6,'ring'); sxEnter('fry'); G.sx.on=true;
+    G.sx.pcs.forEach((p,i)=>{ p.s=1; p.c=[.6+(i%3)*.04, i===1?.58:.25]; if (i===4){ p.s=0; p.c=[.58,0]; } }); renderAll();`); }
+  if (S === '5'){ run("goHome(); showRecipes('free')"); }
+  if (S === '6'){ run(`save.recipe='macaron'; startGame('free'); const L=curSteps(); G.step=L.findIndex(s=>s.id==='mfill'); Object.assign(G.cake,{flavor:'straw',flavors:['straw'],bake:.62}); makePieces(8,'round'); sxEnter('mfill'); G.sx.col='#ffb3c8';
+    G.sx.f=[1,.9,.85,1,.5,0,0,0]; G.sx.fin=[0,1,2,3]; G.cake.pieces.forEach(p=>p.capAt=1); renderAll();`); }
+  if (S === 'feature'){
+    // 1024×500 그래픽 이미지: 게임 화면 위에 덮어서 그려요 (게임의 그림 재료를 그대로 써요)
+    run(`(() => { const c = newCake(); Object.assign(c,{tiers:2, shape:'heart', flavor:'straw', flavors:['straw'], bake:.63, frost:'pink', cover:1, frostFull:true});
+      [[-.5,-.1],[.5,-.1],[0,.45],[-.3,.3],[.3,.3]].forEach(([u,v])=>c.decos.push({type:'straw',tier:1,u,v,rot:0})); c.decos.push({type:'candle',tier:1,u:0,v:-.25,rot:0});
+      G = {recipe:'cake', cake:c};
+      const cf = Object.assign(newCoffee(),{bean:'house',shots:[{t:27},{t:27}],cup:'mug',base:'milk',milk:150,temp:64,foam:.7,art:'heart',artOk:true,tops:['whip','caramel']});
+      const ov = document.createElement('div'); ov.style.cssText='position:fixed;inset:0;z-index:99999;background:#ffe3ec';
+      ov.innerHTML = \`<svg viewBox="0 0 1024 500" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style="font-family:Jua,sans-serif">
+        <defs><pattern id="fgDot" width="44" height="44" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="5" fill="#ffd0df"/></pattern>
+          <radialGradient id="fgGlow" cx=".7" cy=".55" r=".6"><stop offset="0" stop-color="#fff8e8"/><stop offset="1" stop-color="#fff8e8" stop-opacity="0"/></radialGradient></defs>
+        <rect width="1024" height="500" fill="#ffe3ec"/><rect width="1024" height="500" fill="url(#fgDot)"/><rect width="1024" height="500" fill="url(#fgGlow)"/>
+        <rect y="400" width="1024" height="100" fill="#e7ac72"/><rect y="400" width="1024" height="8" fill="#fff0d8" opacity=".8"/>
+        <g transform="translate(60 0)">
+          <text x="0" y="128" font-size="74" fill="#6b2a3c" stroke="#fff" stroke-width="14" paint-order="stroke" stroke-linejoin="round">모아의</text>
+          <text x="0" y="212" font-size="86" fill="#ff5f92" stroke="#6b2a3c" stroke-width="3" paint-order="stroke">케이크</text>
+          <text x="238" y="212" font-size="74" fill="#6b2a3c" stroke="#fff" stroke-width="14" paint-order="stroke" stroke-linejoin="round">만들기</text>
+          <rect x="0" y="246" width="430" height="54" rx="27" fill="#fff" stroke="#6b2a3c" stroke-width="3"/>
+          <text x="215" y="282" text-anchor="middle" font-size="26" fill="#d24d7a">케이크 · 마카롱 · 커피 16가지 메뉴!</text>
+          <g transform="translate(0 318)">\${['macaron','croissant','donut','latte','muffin','cookie'].map((k,i)=>iconAt(k, 34+i*68, 34, 56)).join('')}</g>
+        </g>
+        <g transform="translate(520 92) scale(.8)">\${renderCake(c,{cx:300, baseY:330, sc:1, plate:true})}</g>
+        <g>\${cupSVG(cf, 925, 398, 1.05)}</g>
+        \${bomiSVG('joy','full','cheer','x="468" y="176" width="176" height="240"')}
+        \${[[510,70,14],[960,90,10],[700,40,9],[980,300,8]].map(([x,y,r])=>\`<path d="M\${x} \${y-r} Q\${x} \${y} \${x+r} \${y} Q\${x} \${y} \${x} \${y+r} Q\${x} \${y} \${x-r} \${y} Q\${x} \${y} \${x} \${y-r}Z" fill="#fff6c8"/>\`).join('')}
+      </svg>\`;
+      document.body.appendChild(ov); })()`);
+  }
+  document.title = 'ready';
+};
+</script>
+</body>
+</html>

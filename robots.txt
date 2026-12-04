@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://haryuldev.github.io/moa-cake/sitemap.xml
