@@ -378,6 +378,7 @@ html.fluid #stage{bottom:auto;height:100%}
 #titleSay:after{border-top-color:var(--ol)}
 #titleBomi,#titleCake{filter:drop-shadow(0 10px 8px rgba(90,30,50,.28))}
 #tMusic{position:absolute;right:16px;top:14px;z-index:3}
+#tSet{position:absolute;right:58px;top:14px;z-index:3}
 .floaty{z-index:1}
 /* 시작 화면 · 화면 전환 · 단계 이름 · 반짝이 */
 #fxCanvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:30}
@@ -480,6 +481,7 @@ html.fluid #stage{bottom:auto;height:100%}
 #game.fluid #side{margin:18px 14px 0}
 #game.fluid #tray{margin-top:16px}
 #game.fluid #tMusic{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top,0px))}
+#game.fluid #tSet{position:absolute;right:54px;top:max(12px,env(safe-area-inset-top,0px))}
 #game.fluid #hdr .home{padding:5px 8px;font-size:13px}
 /* 휴대폰 타이틀 한 화면 */
 #game.fluid #title{gap:6px 0;padding:max(12px,env(safe-area-inset-top,0px)) 14px max(12px,env(safe-area-inset-bottom,0px));min-height:100%;align-content:flex-start}
@@ -640,6 +642,20 @@ html.fluid #stage{bottom:auto;height:100%}
 #game.fluid #title .menu .quad{width:auto}
 .quad .dot{position:absolute;right:6px;top:4px;width:12px;height:12px;border-radius:50%;background:#ff4f6f;border:2px solid #fff;display:none;animation:helpPulse .9s ease-in-out infinite}
 .shoptabs{margin:2px 0 8px}
+.tdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4f6f;vertical-align:2px}
+.goal.got{opacity:.7}.goal .gt small{display:block;font-size:12px;color:#a0607a}
+.settings .slist{display:flex;flex-direction:column;gap:10px;overflow-y:auto;margin:6px 0;padding-right:4px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:2px solid #ffd3e0;border-radius:14px;padding:10px 14px}
+.srow b,.sbox b{font-size:17px;color:var(--ol);font-weight:normal}.srow small,.sbox small{display:block;font-size:12px;color:#a0607a}
+.tog{display:flex;align-items:center;gap:8px;border:2px solid var(--ol);border-radius:999px;background:#eee;padding:3px 10px 3px 3px;font-size:14px;color:var(--ol)}
+.tog i{width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.2);transition:transform .15s}
+.tog.on{background:#9fe3b8;flex-direction:row-reverse;padding:3px 3px 3px 10px}.tog.on i{background:#fff}
+.sbox{background:#fff;border:2px solid #ffd3e0;border-radius:14px;padding:10px 14px}
+.sbtns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.sbtns .next{flex:1;padding:8px 10px;font-size:15px}
+.next.danger{background:linear-gradient(#ffb3a8,#ff6f6f)}
+.sbox textarea{width:100%;margin-top:8px;border:2px solid #ffd3e0;border-radius:10px;padding:8px;font-size:12px;font-family:monospace;user-select:text;-webkit-user-select:text}
+.sbox #sLoad{width:100%;margin-top:6px}.smsg{margin-top:6px;font-size:13px;color:#d24d7a}
+.sfoot{text-align:center;font-size:13px;color:#a0607a}.sfoot a{color:inherit}
 .shop .bomi-mini svg{width:62px;height:62px}
 .book .ric.face svg{width:66px;height:72px}.book .ric.sil svg{filter:brightness(0) opacity(.3)}
 .book .rcard small{line-height:1.35}
@@ -743,6 +759,7 @@ html.fluid #stage{bottom:auto;height:100%}
       <rect width="960" height="600" fill="url(#tbShade)"/>
     </svg>
     <button class="snd" id="tMusic" aria-label="배경 음악 켜기/끄기"></button>
+    <button class="snd" id="tSet" aria-label="설정" title="설정"><svg class="ic" viewBox="0 0 24 24"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Zm8.2 4.7-1.8 1 .2 2-1.9 1.9-2-.3-1 1.8h-2.7l-1-1.8-2 .3-1.9-1.9.2-2-1.8-1v-2.6l1.8-1-.2-2 1.9-1.9 2 .3 1-1.8h2.7l1 1.8 2-.3 1.9 1.9-.2 2 1.8 1Z" fill="#fff6f9" stroke="#6b2a3c" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.2" fill="#ff8fb1"/></svg></button>
     <h1>모아의<br><em>케이크</em> 만들기</h1>
     <p class="sub">꼬마 파티시에 모아와 함께 세상에 하나뿐인 케이크를 만들어요!</p>
     <div class="rank" id="tRank"></div>
@@ -1671,6 +1688,7 @@ function lum(h){ const [r,g,b]=hexRGB(h); return (0.299*r+0.587*g+0.114*b)/255; 
 /* ---------- 사운드 ---------- */
 let AC = null;
 function beep(f=660, d=.08, type='sine', v=.06, delay=0){
+  if (typeof save !== 'undefined' && save.sfx === false) return;
   try{
     AC = AC || new (window.AudioContext||window.webkitAudioContext)();
     const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
@@ -1679,15 +1697,17 @@ function beep(f=660, d=.08, type='sine', v=.06, delay=0){
     o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02);
   }catch(e){}
 }
+// 휴대폰 진동 (설정에서 끌 수 있어요)
+function vib(p){ try{ if (typeof save !== 'undefined' && save.vibe === false) return; navigator.vibrate && navigator.vibrate(p); }catch(e){} }
 const sfx = {
   pop(){ beep(720,.07,'triangle',.07); beep(1080,.06,'sine',.04,.03); },
-  ok(){ beep(880,.1,'sine',.06); beep(1320,.14,'sine',.05,.08); if (typeof bomiReact==='function') bomiReact(Math.random()<.5?'joy':'wink');
+  ok(){ beep(880,.1,'sine',.06); beep(1320,.14,'sine',.05,.08); vib(25); if (typeof bomiReact==='function') bomiReact(Math.random()<.5?'joy':'wink');
     if (typeof FX!=='undefined' && G && document.getElementById('play').classList.contains('on')) FX.burstAt(document.getElementById('viewWrap'), 26); },
-  bad(){ beep(220,.18,'square',.03); if (typeof bomiReact==='function') bomiReact('oops'); },
+  bad(){ beep(220,.18,'square',.03); vib([50,40,50]); if (typeof bomiReact==='function') bomiReact('oops'); },
   tick(){ beep(1500,.02,'square',.015); },
   plop(){ beep(260,.12,'sine',.08); beep(180,.1,'sine',.05,.05); },
   swoosh(){ for (let i=0;i<5;i++) beep(400+i*160,.05,'triangle',.03,i*.025); },
-  fanfare(){ [523,659,784,1047].forEach((f,i)=>beep(f,.22,'triangle',.06,i*.12)); }
+  fanfare(){ [523,659,784,1047].forEach((f,i)=>beep(f,.22,'triangle',.06,i*.12)); vib([30,60,30,60,80]); }
 };
 
 /* ---------- 저장 ---------- */
@@ -3687,11 +3707,12 @@ function dailyRecipe(){ const d = new Date(), key = d.getFullYear()*10000 + (d.g
 function recordOrder(stars){
   save.stars = save.stars || {}; const rid = G.recipe || 'cake', prev = save.stars[rid] || 0, best = stars > prev;
   if (best) save.stars[rid] = stars;
-  save.streak = stars >= 2 ? (save.streak||0) + 1 : 0;
+  save.streak = stars >= 2 ? (save.streak||0) + 1 : 0; save.bestStreak = Math.max(save.bestStreak||0, save.streak); if (stars >= 3) save.star3n = (save.star3n||0) + 1;
   const p = G.order && G.order.person; let newPerson = null;
   if (p){ save.people = save.people || {}; const d = save.people[p.name] || (newPerson = p.name, {n:0, best:0, rec:{}}); d.n++; d.best = Math.max(d.best, stars); d.rec[rid] = (d.rec[rid]||0) + 1; save.people[p.name] = d; }
+  const before = new Set(ACH.filter(a => a.v() >= a.c).map(a => a.id));
   const goalsDone = goalTick(rid, stars); persist();
-  return {best, streak: save.streak, streakBonus: save.streak >= 2 ? Math.min(30, save.streak*5) : 0, daily: rid === dailyRecipe(), newPerson, goalsDone};
+  return {best, streak: save.streak, streakBonus: save.streak >= 2 ? Math.min(30, save.streak*5) : 0, daily: rid === dailyRecipe(), newPerson, goalsDone, newAch: (ACH.find(a => !before.has(a.id) && a.v() >= a.c && !(save.ach||{})[a.id]) || {}).n};
 }
 function gainXP(n){
   const before = Object.keys(RECIPES).filter(unlocked), lv0 = lvOf(save.xp||0);
@@ -4717,7 +4738,7 @@ function finishPastry(){
   $('#modal').innerHTML = `<div class="panel result">${art(...look)}<div class="rinfo">
     <div class="cust"><div class="face">${personSVG(o.person,react[0])}</div><div class="cname">${o.person.name} 손님<br><span style="font-size:13px;color:#b98">${o.person.age}</span></div></div>
     <div class="bubble">${react[1]}</div>
-    <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?'':'off'}">★</span>`).join('')}</div>${R.best && stars ? `<div class="rankup best">${icon('crown')} ${recipe().n} 최고 기록! 별 ${stars}개</div>` : ''}${R.newPerson ? `<div class="rankup">${icon('note')} 손님 도감에 <b>${R.newPerson}</b> 손님이 새로 적혔어요!</div>` : ''}${R.goalsDone ? `<div class="rankup best">${icon('star')} 오늘의 목표 ${R.goalsDone}개 달성! 첫 화면에서 보상을 받아요</div>` : ''}
+    <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?'':'off'}">★</span>`).join('')}</div>${R.best && stars ? `<div class="rankup best">${icon('crown')} ${recipe().n} 최고 기록! 별 ${stars}개</div>` : ''}${R.newPerson ? `<div class="rankup">${icon('note')} 손님 도감에 <b>${R.newPerson}</b> 손님이 새로 적혔어요!</div>` : ''}${R.goalsDone ? `<div class="rankup best">${icon('star')} 오늘의 목표 ${R.goalsDone}개 달성! 첫 화면에서 보상을 받아요</div>` : ''}${R.newAch ? `<div class="rankup best">${icon('crown')} 업적 「${R.newAch}」 달성! 첫 화면 「오늘 목표 → 업적」에서 보상을 받아요</div>` : ''}
     <table class="sc">${rows.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${r[2]} / ${r[3]}</td></tr>`).join('')}
       <tr><td>빨리 만든 팁</td><td>인내심 ${Math.round(G.patience*100)}%</td><td>+${tip} 코인</td></tr>${R.daily ? '<tr><td>오늘의 특별 메뉴</td><td>코인 2배!</td><td>×2</td></tr>' : ''}${R.streakBonus ? `<tr><td>연속 성공</td><td>${R.streak}번 연속 별 2개 이상</td><td>+${R.streakBonus} 코인</td></tr>` : ''}</table>
     <div class="total"><span>점수 <b style="color:#d24d7a">${total}</b>점</span><span class="coin">${icon('coin')} +${earned}</span></div>
@@ -5514,7 +5535,7 @@ function finishCoffee(){
   $('#modal').innerHTML = `<div class="panel result">${art(...look)}<div class="rinfo">
     <div class="cust"><div class="face">${personSVG(o.person,react[0])}</div><div class="cname">${o.person.name} 손님<br><span style="font-size:13px;color:#b98">${o.person.age}</span></div></div>
     <div class="bubble">${react[1]}</div>
-    <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?'':'off'}">★</span>`).join('')}</div>${R.best && stars ? `<div class="rankup best">${icon('crown')} ${recipe().n} 최고 기록! 별 ${stars}개</div>` : ''}${R.newPerson ? `<div class="rankup">${icon('note')} 손님 도감에 <b>${R.newPerson}</b> 손님이 새로 적혔어요!</div>` : ''}${R.goalsDone ? `<div class="rankup best">${icon('star')} 오늘의 목표 ${R.goalsDone}개 달성! 첫 화면에서 보상을 받아요</div>` : ''}
+    <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?'':'off'}">★</span>`).join('')}</div>${R.best && stars ? `<div class="rankup best">${icon('crown')} ${recipe().n} 최고 기록! 별 ${stars}개</div>` : ''}${R.newPerson ? `<div class="rankup">${icon('note')} 손님 도감에 <b>${R.newPerson}</b> 손님이 새로 적혔어요!</div>` : ''}${R.goalsDone ? `<div class="rankup best">${icon('star')} 오늘의 목표 ${R.goalsDone}개 달성! 첫 화면에서 보상을 받아요</div>` : ''}${R.newAch ? `<div class="rankup best">${icon('crown')} 업적 「${R.newAch}」 달성! 첫 화면 「오늘 목표 → 업적」에서 보상을 받아요</div>` : ''}
     <table class="sc">${rows.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${r[2]} / ${r[3]}</td></tr>`).join('')}
       <tr><td>빨리 만든 팁</td><td>인내심 ${Math.round(G.patience*100)}%</td><td>+${tip} 코인</td></tr>${R.daily ? '<tr><td>오늘의 특별 메뉴</td><td>코인 2배!</td><td>×2</td></tr>' : ''}${R.streakBonus ? `<tr><td>연속 성공</td><td>${R.streak}번 연속 별 2개 이상</td><td>+${R.streakBonus} 코인</td></tr>` : ''}</table>
     <div class="total"><span>점수 <b style="color:#d24d7a">${total}</b>점</span><span class="coin">${icon('coin')} +${earned}</span></div>
@@ -5635,7 +5656,7 @@ function finish(){
   $('#modal').innerHTML = `<div class="panel result">${cakeSvg(...bomiLook)}<div class="rinfo">
     <div class="cust"><div class="face">${personSVG(o.person,react[0])}</div><div class="cname">${o.person.name} 손님<br><span style="font-size:13px;color:#b98">${o.person.age}</span></div></div>
     <div class="bubble">${react[1]}</div>
-    <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?'':'off'}">★</span>`).join('')}</div>${R.best && stars ? `<div class="rankup best">${icon('crown')} ${recipe().n} 최고 기록! 별 ${stars}개</div>` : ''}${R.newPerson ? `<div class="rankup">${icon('note')} 손님 도감에 <b>${R.newPerson}</b> 손님이 새로 적혔어요!</div>` : ''}${R.goalsDone ? `<div class="rankup best">${icon('star')} 오늘의 목표 ${R.goalsDone}개 달성! 첫 화면에서 보상을 받아요</div>` : ''}
+    <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?'':'off'}">★</span>`).join('')}</div>${R.best && stars ? `<div class="rankup best">${icon('crown')} ${recipe().n} 최고 기록! 별 ${stars}개</div>` : ''}${R.newPerson ? `<div class="rankup">${icon('note')} 손님 도감에 <b>${R.newPerson}</b> 손님이 새로 적혔어요!</div>` : ''}${R.goalsDone ? `<div class="rankup best">${icon('star')} 오늘의 목표 ${R.goalsDone}개 달성! 첫 화면에서 보상을 받아요</div>` : ''}${R.newAch ? `<div class="rankup best">${icon('crown')} 업적 「${R.newAch}」 달성! 첫 화면 「오늘 목표 → 업적」에서 보상을 받아요</div>` : ''}
     <table class="sc">${rows.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${r[2]} / ${r[3]}</td></tr>`).join('')}
       <tr><td>빨리 만든 팁</td><td>인내심 ${Math.round(G.patience*100)}%</td><td>+${tip} 코인</td></tr>${R.daily ? '<tr><td>오늘의 특별 메뉴</td><td>코인 2배!</td><td>×2</td></tr>' : ''}${R.streakBonus ? `<tr><td>연속 성공</td><td>${R.streak}번 연속 별 2개 이상</td><td>+${R.streakBonus} 코인</td></tr>` : ''}</table>
     <div class="total"><span>점수 <b style="color:#d24d7a">${total}</b>점</span><span class="coin">${icon('coin')} +${earned}</span></div>
@@ -5846,7 +5867,24 @@ function goals(){
   }
   return save.goals;
 }
-const goalReady = () => goals().list.some(g => g.p >= g.c && !g.claimed);
+const ACH = [
+  {id:'s1', n:'첫 손님', d:'손님 주문을 처음으로 해내기', v:() => save.served||0, c:1, r:20},
+  {id:'s10', n:'동네 인기 가게', d:'손님 10명에게 만들어 주기', v:() => save.served||0, c:10, r:50},
+  {id:'s50', n:'줄 서는 가게', d:'손님 50명에게 만들어 주기', v:() => save.served||0, c:50, r:150},
+  {id:'s100', n:'전설의 파티시에', d:'손님 100명에게 만들어 주기', v:() => save.served||0, c:100, r:300},
+  {id:'st3', n:'별 세 개!', d:'별 3개 받기 10번', v:() => save.star3n||0, c:10, r:80},
+  {id:'streak5', n:'연속 성공 5', d:'5번 연속 별 2개 이상', v:() => save.bestStreak||0, c:5, r:60},
+  {id:'streak10', n:'연속 성공 10', d:'10번 연속 별 2개 이상', v:() => save.bestStreak||0, c:10, r:150},
+  {id:'master5', n:'레시피 장인', d:'5가지 메뉴에서 별 3개 받기', v:() => Object.values(save.stars||{}).filter(n => n >= 3).length, c:5, r:100},
+  {id:'masterAll', n:'모든 메뉴 마스터', d:'16가지 메뉴 모두 별 3개', v:() => Object.values(save.stars||{}).filter(n => n >= 3).length, c:Object.keys(RECIPES).length, r:500},
+  {id:'book5', n:'친해진 손님들', d:'손님 도감 5명 채우기', v:() => Object.keys(save.people||{}).length, c:5, r:50},
+  {id:'bookAll', n:'손님 도감 완성', d:'모든 손님 만나기', v:() => Object.keys(save.people||{}).length, c:PEOPLE.length, r:200},
+  {id:'unlockAll', n:'레시피 모두 열기', d:'Lv.15가 되어 모든 레시피 열기', v:() => Object.keys(RECIPES).filter(unlocked).length, c:Object.keys(RECIPES).length, r:200},
+  {id:'shop3', n:'멋쟁이 가게', d:'상점에서 물건 3개 사기', v:() => (save.owned||[]).length, c:3, r:60},
+  {id:'goal10', n:'성실한 파티시에', d:'오늘의 목표 10번 해내기', v:() => save.goalsDone||0, c:10, r:120}
+];
+const achReady = () => ACH.some(a => a.v() >= a.c && !(save.ach||{})[a.id]);
+const goalReady = () => goals().list.some(g => g.p >= g.c && !g.claimed) || achReady();
 function goalTick(rid, stars){
   let newly = 0;
   goals().list.forEach(g => { const was = g.p >= g.c;
@@ -5859,17 +5897,34 @@ function goalTick(rid, stars){
     g.p = Math.min(g.p, g.c); if (!was && g.p >= g.c) newly++; });
   return newly;
 }
+function showAch(){
+  save.ach = save.ach || {};
+  const done = ACH.filter(a => save.ach[a.id]).length;
+  $('#modal').innerHTML = `<div class="panel rbook goals"><h2>${icon('crown')} 업적</h2>
+    <div class="tabs shoptabs"><button class="tab" id="tabGoal">오늘 목표</button><button class="tab on">업적 ${done}/${ACH.length}</button></div>
+    <div class="glist">${ACH.map(a => { const v = Math.min(a.v(), a.c), ok = v >= a.c, got = save.ach[a.id];
+      return `<div class="goal ${ok ? 'done' : ''} ${got ? 'got' : ''}"><div class="gt">${got ? '🏅' : ok ? '⭐' : '🔒'} <b>${a.n}</b> <small>${a.d}</small></div><div class="gbar"><i style="width:${(v/a.c*100).toFixed(0)}%"></i><span>${v} / ${a.c}</span></div>
+        <button class="next small" data-ach="${a.id}" ${!ok || got ? 'disabled' : ''}>${got ? '받았어요 ✓' : `${icon('coin')} +${a.r}`}</button></div>`; }).join('')}</div>
+    <div class="rbtns"><button class="next small" id="rClose">${icon('home')} 돌아가기</button></div></div>`;
+  $('#modal').classList.add('on');
+  $('#tabGoal').onclick = () => { sfx.pop(); showGoals(); };
+  document.querySelectorAll('[data-ach]').forEach(b => b.onclick = () => { const a = ACH.find(x => x.id === b.dataset.ach); if (save.ach[a.id] || a.v() < a.c) return;
+    save.ach[a.id] = true; save.coins += a.r; persist(); sfx.fanfare(); confetti(24); toast(`업적 「${a.n}」! +${a.r} 코인`); $('#tCoins').textContent = save.coins; showAch(); });
+  $('#rClose').onclick = () => { closeModal(); goHome(); };
+}
 function showGoals(){
   const L = goals().list;
   $('#modal').innerHTML = `<div class="panel rbook goals"><h2>${icon('star')} 오늘의 목표</h2>
+    <div class="tabs shoptabs"><button class="tab on">오늘 목표</button><button class="tab" id="tabAch">업적${achReady() ? ' <i class="tdot"></i>' : ''}</button></div>
     <div class="rlv">날마다 새로운 목표 3가지! 해내면 보상 코인을 받아요</div>
     <div class="glist">${L.map((g, i) => { const T = GOAL_T.find(t => t.k === g.k), done = g.p >= g.c;
       return `<div class="goal ${done ? 'done' : ''}"><div class="gt">${T.n(g.c)}</div><div class="gbar"><i style="width:${(g.p/g.c*100).toFixed(0)}%"></i><span>${g.p} / ${g.c}</span></div>
         <button class="next small" data-claim="${i}" ${!done || g.claimed ? 'disabled' : ''}>${g.claimed ? '받았어요 ✓' : `${icon('coin')} +${T.r}`}</button></div>`; }).join('')}</div>
     <div class="rbtns"><button class="next small" id="rClose">${icon('home')} 돌아가기</button></div></div>`;
   $('#modal').classList.add('on');
+  $('#tabAch').onclick = () => { sfx.pop(); showAch(); };
   document.querySelectorAll('[data-claim]').forEach(b => b.onclick = () => { const g = L[+b.dataset.claim], T = GOAL_T.find(t => t.k === g.k); if (g.claimed || g.p < g.c) return;
-    g.claimed = true; save.coins += T.r; persist(); sfx.fanfare(); confetti(20); toast(`목표 달성! +${T.r} 코인`); $('#tCoins').textContent = save.coins; showGoals(); });
+    g.claimed = true; save.goalsDone = (save.goalsDone||0) + 1; save.coins += T.r; persist(); sfx.fanfare(); confetti(20); toast(`목표 달성! +${T.r} 코인`); $('#tCoins').textContent = save.coins; showGoals(); });
   $('#rClose').onclick = () => { closeModal(); goHome(); };
 }
 function showShop0(){ showShop(0); }
@@ -5962,6 +6017,42 @@ drawTitle(); goHome();
 // 음악 버튼 + 시작 화면 (첫 터치에 소리를 켤 수 있어서 시작 화면에서 배경 음악을 시작해요)
 musicButtons();
 $('#bMusic').onclick = $('#tMusic').onclick = () => { BGM.toggle(); sfx.pop(); };
+$('#tSet').onclick = () => { sfx.pop(); showSettings(); };
+/* ---------- 설정: 소리 · 진동 · 기록 옮기기 · 처음부터 ---------- */
+function saveCode(){ return btoa(unescape(encodeURIComponent(JSON.stringify(save)))); }
+function showSettings(msg){
+  const row = (k, n, on, note) => `<div class="srow"><div><b>${n}</b>${note ? `<small>${note}</small>` : ''}</div><button class="tog ${on ? 'on' : ''}" data-set="${k}"><i></i><span>${on ? '켜짐' : '꺼짐'}</span></button></div>`;
+  $('#modal').innerHTML = `<div class="panel rbook settings"><h2>⚙️ 설정</h2>
+    <div class="slist">
+      ${row('music', '배경 음악', BGM.on)}
+      ${row('sfx', '효과음', save.sfx !== false)}
+      ${'vibrate' in navigator ? row('vibe', '진동', save.vibe !== false, '성공·실패할 때 휴대폰이 살짝 떨려요') : ''}
+      <div class="sbox"><b>기록 옮기기</b><small>다른 휴대폰·브라우저로 옮기거나, 앱을 지우기 전에 저장 코드를 복사해 두세요.</small>
+        <div class="sbtns"><button class="next small" id="sCopy">저장 코드 복사</button><button class="next small" id="sLoadOpen">코드로 불러오기</button></div>
+        <textarea id="sCode" rows="3" placeholder="저장 코드를 여기에 붙여 넣어요" style="display:none"></textarea>
+        <button class="next small" id="sLoad" style="display:none">이 코드로 불러오기</button>
+        ${msg ? `<div class="smsg">${msg}</div>` : ''}</div>
+      <div class="sbox"><b>처음부터 다시 하기</b><small>레벨·코인·기록이 모두 지워져요.</small><div class="sbtns"><button class="next small danger" id="sReset">기록 모두 지우기</button></div></div>
+      <div class="sfoot"><a href="privacy.html">개인정보처리방침</a> · 모아의 케이크 만들기</div>
+    </div>
+    <div class="rbtns"><button class="next small" id="rClose">${icon('home')} 돌아가기</button></div></div>`;
+  $('#modal').classList.add('on');
+  document.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { const k = b.dataset.set;
+    if (k === 'music') BGM.toggle(); else { save[k] = save[k] === false; persist(); }
+    if (k === 'vibe' && save.vibe !== false) vib(40); sfx.pop(); showSettings(); });
+  $('#sCopy').onclick = async () => { const code = saveCode(); const ta = $('#sCode'); ta.style.display = 'block'; ta.value = code; ta.select();
+    let ok = false; try { await navigator.clipboard.writeText(code); ok = true; } catch(e){ try { ok = document.execCommand('copy'); } catch(e2){} }
+    const m = document.createElement('div'); m.className = 'smsg'; m.textContent = ok ? '저장 코드를 복사했어요! 메모장 등에 붙여 넣어 보관하세요.' : '아래 코드를 길게 눌러 복사해 주세요.'; ta.after(m); };
+  $('#sLoadOpen').onclick = () => { const ta = $('#sCode'); ta.style.display = 'block'; ta.value = ''; ta.focus(); $('#sLoad').style.display = 'block'; };
+  $('#sLoad').onclick = () => { let data = null;
+    try { data = JSON.parse(decodeURIComponent(escape(atob($('#sCode').value.trim())))); } catch(e){}
+    if (!data || typeof data !== 'object' || !('coins' in data)){ showSettings('저장 코드가 올바르지 않아요. 다시 확인해 주세요.'); return; }
+    if (!confirm('지금 기록을 지우고 이 저장 코드로 바꿀까요?')) return;
+    Object.keys(save).forEach(k => delete save[k]); Object.assign(save, data); persist(); applyTheme(); sfx.fanfare(); closeModal(); goHome(); toast('기록을 불러왔어요!'); };
+  $('#sReset').onclick = () => { if (!confirm('정말 모든 기록을 지울까요? 되돌릴 수 없어요.')) return;
+    try { localStorage.removeItem('mallang-cake'); } catch(e){} location.reload(); };
+  $('#rClose').onclick = () => closeModal();
+}
 $('#splFace').innerHTML = bomiSVG('joy');
 /* 화면 크기 확인: 주소 끝에 #size 를 붙이면 휴대폰 화면 크기 정보를 위에 띄워요 (잘림 원인 찾기용) */
 function sizeProbe(){
