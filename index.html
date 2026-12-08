@@ -2399,7 +2399,8 @@ function show3D(){
 /* 빈 곳을 끌면 케이크 돌림판이 돌아가요 */
 function startTurn(e){ G.turning = {x:e.clientX}; $('#view').setPointerCapture(e.pointerId); }
 function turnMove(e){ C3D.turn((e.clientX-G.turning.x)*.012/Math.max(.5,SCALE)); G.turning.x = e.clientX; }
-function renderTray(){ if (!curSteps()[G.step]) return; $('#tray').innerHTML = curSteps()[G.step].tray(); curSteps()[G.step].bind && curSteps()[G.step].bind(); }
+function renderTray(){ const k = G.step + '|' + (G.phase||''); keepScroll('#tray', renderTray0, renderTray.k !== k); renderTray.k = k; }
+function renderTray0(){ if (!curSteps()[G.step]) return; $('#tray').innerHTML = curSteps()[G.step].tray(); curSteps()[G.step].bind && curSteps()[G.step].bind(); }
 function svgPt(e){ const v=$('#view'), p=v.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; return p.matrixTransform(v.getScreenCTM().inverse()); }
 function layer(html){ $('#layer').innerHTML = html; }
 
@@ -2413,7 +2414,10 @@ function layer(html){ $('#layer').innerHTML = html; }
 /* ---------- 손님 카드 ---------- */
 /* 휴대폰: 레시피 표시줄을 누르면 손님 말풍선을 펼치고 접어요 */
 $('#side').addEventListener('click', () => { if ($('#game').classList.contains('fluid')) $('#side').classList.toggle('open'); });
-function renderCard(){
+// 다시 그려도 주문서·도구 칸의 스크롤 위치는 그대로 (단계가 바뀌면 도구 칸만 맨 위로)
+function keepScroll(sel, fn, reset){ const old = $(sel), y = old ? old.scrollTop : 0; fn(); const n = $(sel); if (n && !reset) n.scrollTop = y; }
+function renderCard(){ keepScroll('#side .card', renderCard0); }
+function renderCard0(){
   const side = $('#side'), c = G.cake;
   if (isCoffee()){ side.innerHTML = cardCoffee(); if (G.mode==='order'){ G.mood = null; updatePatience(); } return; }
   if (!isCakeR()){ side.innerHTML = cardPastry(); if (G.mode==='order'){ G.mood = null; updatePatience(); } return; }
