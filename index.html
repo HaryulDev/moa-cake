@@ -289,6 +289,9 @@ html.fluid #stage{bottom:auto;height:100%}
 #game.wide:not(.fluid) #viewWrap{transform:scale(1.27);transform-origin:0 0}
 #game.wide:not(.fluid) #side{left:794px;width:310px;height:208px}
 #game.wide:not(.fluid) #side .card{overflow-y:auto;overflow-x:hidden}
+/* 손님 인내심: 주문서 맨 아래에 한 줄로 붙어 있고, 위 내용은 그 위로 스크롤돼요 (겹치지 않게) */
+#game.wide:not(.fluid) .card .pat{position:sticky;bottom:-12px;left:auto;right:auto;margin:10px -16px -12px;padding:6px 16px 9px;background:#fff;display:flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap;border-top:2px dashed #ffe0ea;z-index:2}
+#game.wide:not(.fluid) .card .pat .bar{flex:1;margin:0;height:10px}
 #game.wide:not(.fluid) #tray{position:absolute;left:778px;top:224px;width:310px;height:284px;margin:0;flex-direction:column;align-items:stretch;justify-content:flex-start;
   overflow-y:auto;overflow-x:hidden;padding:10px 10px 12px;gap:8px}
 #game.wide:not(.fluid) #tray::-webkit-scrollbar{width:8px}#game.wide:not(.fluid) #tray::-webkit-scrollbar-thumb{background:#ff9ab8;border-radius:4px}
